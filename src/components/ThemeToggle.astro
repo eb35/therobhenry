@@ -16,7 +16,11 @@
 
 	function setTheme(theme) {
 		document.documentElement.dataset.theme = theme;
-		localStorage.setItem(STORAGE_KEY, theme);
+		try {
+			localStorage.setItem(STORAGE_KEY, theme);
+		} catch {
+			/* Ignore storage failures and still apply the theme for this view. */
+		}
 		syncToggleButton();
 	}
 
