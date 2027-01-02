@@ -46,12 +46,13 @@ heroImage: './hero.png'
 - Escape single quotes inside single-quoted YAML strings (e.g. `isn''t`), or use double quotes.
 - Colocate any extra post images inside `src/content/blog/<slug>/` and reference them with relative paths (do not place post-specific images in `src/assets/`).
 
-### Writing Voice
+### Writing Voice & Links
 
 Match the existing posts in `src/content/blog/`:
 - Practical, conversational, first-person, and concise ("learning in public").
 - Short paragraphs, plain language, and direct links to tools/articles mentioned.
 - Avoid fluff, corporate phrasing, or filler conclusions.
+- **External links:** Open links outside the blog (including subdomains like `hypernaut.therobhenry.com` and third-party sites) in a new tab using `<a href="https://..." target="_blank" rel="noopener noreferrer">Label</a>`. Use standard Markdown links (`[label](/blog/...)`) for internal blog links.
 
 ## 4. Generate a Consistent Hero Image
 
@@ -67,11 +68,15 @@ Also pass 1–2 existing blog hero images as scene-style references (for example
 
 ### Hero Image Brief Guidelines
 
-- **Aspect ratio:** Wide **2:1 landscape** (matching existing heroes like `1024×512` / `2880×1440`).
+- **Aspect ratio:** Ask `image-generator` for its widest landscape framing (`16:9`) with breathing room at the top and bottom so it can be cleanly cropped to exact **2:1** (matching `BlogPost.astro`'s `1020×510` hero layout).
 - **Art style:** Clean 2D hand-drawn cartoon illustration with crisp dark ink outlines, flat-to-soft-cel shading, and warm cozy lighting matching the reference heroes.
 - **Character consistency:** Keep cartoon Rob recognizable from `gemini-modified.png` (wearing his royal blue pullover hoodie unless the scene specifically calls for something else), posed naturally in a scene tailored to the post's subject.
 - **Clean output:** Avoid illegible/garbled background text, logos, watermarks, or corner sparkles.
-- **Destination:** Save the generated image to `src/content/blog/<slug>/hero.png`, inspect it, and show/describe it to the user so they can request tweaks if desired.
+- **Copy, crop to 2:1, and save:** `image-generator` writes a `.jpg` to the artifact directory and has no shell tools to move or crop files. Inspect the generated image, then crop it to exact `2:1` (`width × width/2`) and save as `src/content/blog/<slug>/hero.png` using ImageMagick `convert` — e.g.:
+  ```sh
+  convert <generated.jpg> -crop <W>x<W/2>+0+<offsetY> +repage src/content/blog/<slug>/hero.png
+  ```
+  Choose `<offsetY>` based on the composition (typically biased slightly toward the top so Rob's head isn't clipped). Re-read the final `hero.png` to verify framing before running the build.
 
 ## 5. Verify
 
